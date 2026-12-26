@@ -3,22 +3,24 @@
     <!-- ==================== XIAOMI SMART BAND 11 (212×520 PILL) ==================== -->
     <div class="band-root" if="{{ isBand }}">
       <div class="band-top">
-        <text class="band-arrow">{{ arrowGlyph }}</text>
+        <div class="band-arrow-ring" style="border-color: {{ accentColor }}; background-color: {{ heroBg }};">
+          <text class="band-arrow" style="color: {{ accentColor }};">{{ arrowGlyph }}</text>
+        </div>
         <text class="band-dist">{{ distTurn }}</text>
         <text class="band-street">{{ streetName }}</text>
         <div class="band-bar-bg">
-          <div class="band-bar-fill" style="width: {{ bandBarW }};"></div>
+          <div class="band-bar-fill" style="width: {{ bandBarW }}; background-color: {{ accentColor }};"></div>
         </div>
       </div>
 
-      <div class="band-mid">
+      <div class="band-card">
         <text class="band-metric-primary" style="color: {{ speedColor }};">{{ bandPrimaryMetric }}</text>
         <text class="band-metric-sub">{{ totalDistText }} • {{ arrivalClock }}</text>
-        <text class="band-wp" if="{{ hasWaypoint }}">▲ {{ wpName }} ({{ wpDistText }})</text>
+        <text class="band-wp" if="{{ hasWaypoint }}">▲ {{ wpName }} · {{ wpDistText }}</text>
         <text class="band-hr" if="{{ hasHr }}">♥ {{ hrText }} bpm</text>
       </div>
 
-      <div class="band-elev" if="{{ showElevGraph }}">
+      <div class="band-elev-card" if="{{ showElevGraph }}">
         <text class="band-elev-text">{{ elevAheadText }}</text>
         <div class="band-elev-bars">
           <div for="{{ elevBars }}" class="band-bar-item" style="height: {{ $item.h }}; background-color: {{ $item.c }};"></div>
@@ -26,37 +28,48 @@
       </div>
 
       <div class="band-actions">
-        <text class="band-btn" onclick="toggleReverse">↩ Balik</text>
-        <text class="band-status">{{ statusText }}</text>
+        <text class="band-btn" onclick="toggleReverse">↩ Balik Arah</text>
+        <div class="status-pill">
+          <div class="status-dot" style="background-color: {{ statusDotColor }};"></div>
+          <text class="band-status">{{ statusText }}</text>
+        </div>
       </div>
     </div>
 
     <!-- ==================== REDMI WATCH 6 (432×514) / LITE / ACTIVE ==================== -->
     <div class="watch-root" if="{{ !isBand }}">
-      <!-- Top Turn Header -->
-      <div class="top-hud">
+      <!-- Top Turn Header Card -->
+      <div class="top-hud" style="background-color: {{ heroBg }}; border-color: {{ accentColor }};">
         <div class="top-row">
-          <text class="watch-arrow">{{ arrowGlyph }}</text>
+          <div class="watch-arrow-box" style="border-color: {{ accentColor }};">
+            <text class="watch-arrow" style="color: {{ accentColor }};">{{ arrowGlyph }}</text>
+          </div>
           <div class="top-text-col">
             <text class="dist-turn">{{ distTurn }}</text>
             <text class="street-name">{{ streetName }}</text>
           </div>
         </div>
         <div class="turn-bar-bg">
-          <div class="turn-bar-fill" style="width: {{ watchBarW }};"></div>
+          <div class="turn-bar-fill" style="width: {{ watchBarW }}; background-color: {{ accentColor }};"></div>
         </div>
       </div>
 
-      <!-- Center Telemetry & Route Strip -->
+      <!-- Center Telemetry & Tactile Controls -->
       <div class="watch-center">
         <div class="watch-left">
           <div class="speed-sign" if="{{ hasSpeedLimit }}" style="background-color: {{ speedSignBg }};">
             <text class="speed-sign-text" style="color: {{ speedSignText }};">{{ speedLimitText }}</text>
           </div>
-          <text class="trail-badge" if="{{ showTrailHud }}">{{ paceLabel }}</text>
-          <text class="wp-line" if="{{ hasWaypoint }}">▲ {{ wpName }}</text>
-          <text class="wp-dist" if="{{ hasWaypoint }}">{{ wpDistText }} {{ wpClimbText }}</text>
-          <text class="hr-line" if="{{ hasHr }}">♥ {{ hrText }} bpm</text>
+          <div class="chip-card" if="{{ showTrailHud }}">
+            <text class="trail-badge">⚡ {{ paceLabel }}</text>
+          </div>
+          <div class="chip-card" if="{{ hasWaypoint }}">
+            <text class="wp-line">▲ {{ wpName }}</text>
+            <text class="wp-dist">{{ wpDistText }} {{ wpClimbText }}</text>
+          </div>
+          <div class="chip-card" if="{{ hasHr }}">
+            <text class="hr-line">♥ {{ hrText }} bpm</text>
+          </div>
         </div>
 
         <div class="watch-right">
@@ -66,7 +79,7 @@
         </div>
       </div>
 
-      <!-- Bottom Elevation / Road Telemetry Footer -->
+      <!-- Bottom Elevation / Road Telemetry Card -->
       <div class="bottom-hud" onclick="toggleFooterMode">
         <div class="elev-wrap" if="{{ showElevGraph }}">
           <div class="elev-bars">
@@ -75,16 +88,29 @@
           <text class="elev-label">{{ elevAheadText }}</text>
         </div>
         <div class="metrics-row" if="{{ !showElevGraph }}">
-          <text class="metric-eta">{{ etaText }}</text>
-          <text class="metric-dist">{{ totalDistText }}</text>
-          <text class="metric-speed" style="color: {{ speedColor }};">{{ speedText }}</text>
+          <div class="metric-cell">
+            <text class="metric-label">ETA</text>
+            <text class="metric-eta">{{ etaText }}</text>
+          </div>
+          <div class="metric-cell">
+            <text class="metric-label">SISA</text>
+            <text class="metric-dist">{{ totalDistText }}</text>
+          </div>
+          <div class="metric-cell">
+            <text class="metric-label">LAJU</text>
+            <text class="metric-speed" style="color: {{ speedColor }};">{{ speedText }}</text>
+          </div>
         </div>
-        <text class="status-line">{{ statusText }} • Z{{ zoom }}</text>
+        <div class="status-row">
+          <div class="status-dot" style="background-color: {{ statusDotColor }};"></div>
+          <text class="status-line">{{ statusText }} • Tiba {{ arrivalClock }} • Z{{ zoom }}</text>
+        </div>
       </div>
     </div>
 
     <!-- ==================== AMOLED AUTO SCREEN-OFF CURTAIN ==================== -->
     <div class="sleep-curtain" if="{{ isSleeping }}" onclick="wakeFromSleep">
+      <text class="sleep-clock">{{ arrivalClock }}</text>
       <text class="sleep-title">Hemat Baterai</text>
       <text class="sleep-sub">Ketuk / Tunggu Belokan</text>
     </div>
@@ -143,7 +169,10 @@ export default {
     arrivalClock: '--:--',
     speedText: '0 km/j',
     bandPrimaryMetric: '0 km/j',
-    statusText: 'Menghubungkan...',
+    statusText: 'Menghubungkan',
+    statusDotColor: '#FFD60A',
+    accentColor: '#00E676',
+    heroBg: '#0C1622',
     hasSpeedLimit: false,
     speedLimitText: '',
     speedSignBg: '#FFFFFF',
@@ -186,7 +215,8 @@ export default {
     initInterconnect(
       (payload) => this.applyTelemetry(payload),
       (connected, msg) => {
-        this.statusText = msg || (connected ? 'Terhubung' : 'Menunggu HP...')
+        this.statusDotColor = connected ? '#00E676' : '#FFD60A'
+        this.statusText = msg || (connected ? 'Terhubung' : 'Menunggu HP')
       }
     )
 
@@ -236,16 +266,31 @@ export default {
   applyTelemetry(d) {
     if (!d) return
     if (typeof d.autoScreenOff === 'boolean') this.autoScreenOff = d.autoScreenOff
+    this.statusDotColor = '#00E676'
+
     if (!d.active) {
       this.arrowGlyph = '●'
       this.distTurn = 'Siap'
       this.streetName = 'Mulai rute di HP'
-      this.statusText = 'Terhubung • Idle'
+      this.statusText = 'Idle'
+      this.accentColor = '#00E5FF'
+      this.heroBg = '#0C1622'
       return
     }
 
+    const distM = d.distanceToTurn || 0
+    const over = Boolean(d.overspeed && (d.speedLimit || 0) > 0)
+    const nearTurn = distM <= 120 && d.maneuver !== 'straight'
+
+    this.accentColor = over
+      ? '#FF453A'
+      : (d.headingBack ? '#00E5FF' : (nearTurn ? '#FF9F0A' : '#00E676'))
+    this.heroBg = over
+      ? '#2A0B0E'
+      : (d.headingBack ? '#0B2239' : (nearTurn ? '#211909' : '#0C1622'))
+
     this.arrowGlyph = arrowFor(d.maneuver)
-    this.distTurn = fmtDist(d.distanceToTurn)
+    this.distTurn = fmtDist(distM)
     this.streetName = d.nextStreet || d.streetName || 'Lanjutkan rute'
     this.etaText = fmtEta(d.etaSeconds)
     this.totalDistText = fmtDist(d.totalDistance)
@@ -255,18 +300,18 @@ export default {
     this.showTrailHud = Boolean(d.trailMode)
     this.paceLabel = (d.paceText || '--:--') + '/km'
     this.bandPrimaryMetric = this.showTrailHud ? this.paceLabel : this.speedText
-    this.speedColor = d.overspeed ? '#FF5252' : '#FFC107'
+    this.speedColor = over ? '#FF5252' : '#FFD60A'
     this.zoom = d.zoom || this.zoom
 
-    const prog = Math.max(0.05, Math.min(1, d.turnProgress || 0.05))
-    this.bandBarW = Math.round(prog * 168) + 'px'
-    this.watchBarW = Math.round(prog * (this.scrW - 56)) + 'px'
+    const prog = Math.max(0.06, Math.min(1, d.turnProgress || 0.06))
+    this.bandBarW = Math.round(prog * 164) + 'px'
+    this.watchBarW = Math.round(prog * (this.scrW - 72)) + 'px'
 
     const limit = d.speedLimit || 0
     this.hasSpeedLimit = !this.showTrailHud && limit > 0
     this.speedLimitText = limit > 0 ? String(limit) : ''
-    this.speedSignBg = d.overspeed ? '#FF3B30' : '#FFFFFF'
-    this.speedSignText = d.overspeed ? '#FFFFFF' : '#0B0F14'
+    this.speedSignBg = over ? '#FF3B30' : '#FFFFFF'
+    this.speedSignText = over ? '#FFFFFF' : '#0B0F14'
 
     this.hasWaypoint = Boolean(d.nextWpName)
     this.wpName = d.nextWpName || ''
@@ -276,7 +321,7 @@ export default {
     if (d.hasElevation && Array.isArray(d.elevBins) && d.elevBins.length >= 4) {
       const bars = []
       for (let i = 0; i < d.elevBins.length; i += 2) {
-        const pct = Math.max(12, Math.min(100, d.elevBins[i] || 20))
+        const pct = Math.max(14, Math.min(100, d.elevBins[i] || 20))
         const code = d.elevBins[i + 1] || 0
         bars.push({
           h: Math.round(pct * (this.isBand ? 0.34 : 0.44)) + 'px',
@@ -292,14 +337,14 @@ export default {
       this.showElevGraph = false
     }
 
-    this.statusText = d.headingBack ? '↩ Heading Back' : (d.vehicle || 'Navigasi')
+    this.statusText = d.headingBack ? '↩ Balik' : (d.vehicle || 'Aktif')
 
     if (d.wakeAlert) {
       this.wakeFromSleep()
-      const alertKey = (d.maneuver || '') + '_' + Math.round((d.distanceToTurn || 0) / 30)
+      const alertKey = (d.maneuver || '') + '_' + Math.round(distM / 30)
       if (alertKey !== this.lastAlertKey) {
         this.lastAlertKey = alertKey
-        this.vibrate(d.overspeed ? 'long' : 'short')
+        this.vibrate(over ? 'long' : 'short')
       }
     }
   },
@@ -333,18 +378,18 @@ export default {
 .root {
   width: 100%;
   height: 100%;
-  background-color: #05080d;
+  background-color: #03060a;
 }
 
-/* ==================== BAND 11 (212x520) ==================== */
+/* ==================== BAND 11 (212x520 PILL) ==================== */
 .band-root {
   width: 100%;
   height: 100%;
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
-  padding: 28px 12px 28px 12px;
-  background-color: #05080d;
+  padding: 26px 12px 24px 12px;
+  background-color: #03060a;
 }
 
 .band-top {
@@ -353,89 +398,105 @@ export default {
   align-items: center;
 }
 
+.band-arrow-ring {
+  width: 82px;
+  height: 82px;
+  border-radius: 41px;
+  border-width: 3px;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
 .band-arrow {
-  font-size: 64px;
-  color: #00ff88;
+  font-size: 50px;
   text-align: center;
 }
 
 .band-dist {
-  font-size: 38px;
+  font-size: 36px;
   color: #ffffff;
   font-weight: bold;
   text-align: center;
 }
 
 .band-street {
-  font-size: 20px;
-  color: #9fb3c8;
+  font-size: 19px;
+  color: #a9bfd4;
   lines: 2;
   text-overflow: ellipsis;
   text-align: center;
-  margin-top: 6px;
+  margin-top: 4px;
 }
 
 .band-bar-bg {
-  width: 168px;
+  width: 164px;
   height: 8px;
-  background-color: #243b53;
+  background-color: #1c2e42;
   border-radius: 4px;
   margin-top: 10px;
 }
 
 .band-bar-fill {
   height: 8px;
-  background-color: #ffd60a;
   border-radius: 4px;
 }
 
-.band-mid {
+.band-card {
   width: 100%;
   flex-direction: column;
   align-items: center;
+  background-color: #0c1622;
+  border: 1px solid #1e344d;
+  border-radius: 18px;
+  padding: 10px 8px;
 }
 
 .band-metric-primary {
-  font-size: 28px;
+  font-size: 26px;
   font-weight: bold;
   text-align: center;
 }
 
 .band-metric-sub {
-  font-size: 18px;
+  font-size: 17px;
   color: #e2e8f0;
-  margin-top: 4px;
+  margin-top: 3px;
   text-align: center;
 }
 
 .band-wp {
-  font-size: 18px;
+  font-size: 16px;
   color: #00e5ff;
-  margin-top: 6px;
+  margin-top: 5px;
   text-align: center;
 }
 
 .band-hr {
-  font-size: 18px;
+  font-size: 16px;
   color: #ff5252;
-  margin-top: 4px;
+  margin-top: 3px;
   text-align: center;
 }
 
-.band-elev {
+.band-elev-card {
   width: 100%;
   flex-direction: column;
   align-items: center;
+  background-color: #0c1622;
+  border: 1px solid #1e344d;
+  border-radius: 14px;
+  padding: 8px 10px;
 }
 
 .band-elev-text {
-  font-size: 18px;
+  font-size: 16px;
   color: #ffffff;
   margin-bottom: 4px;
 }
 
 .band-elev-bars {
-  width: 168px;
+  width: 164px;
   height: 36px;
   flex-direction: row;
   align-items: flex-end;
@@ -454,21 +515,35 @@ export default {
 }
 
 .band-btn {
-  width: 140px;
+  width: 160px;
   height: 44px;
-  background-color: #0b2545;
+  background-color: #102a43;
   border: 2px solid #00e5ff;
   border-radius: 22px;
   color: #ffffff;
-  font-size: 20px;
+  font-size: 19px;
+  font-weight: bold;
   text-align: center;
   line-height: 40px;
 }
 
-.band-status {
-  font-size: 16px;
-  color: #7b8fa6;
+.status-pill {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
   margin-top: 6px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  margin-right: 6px;
+}
+
+.band-status {
+  font-size: 15px;
+  color: #829ab1;
   text-align: center;
 }
 
@@ -478,13 +553,16 @@ export default {
   height: 100%;
   flex-direction: column;
   justify-content: space-between;
-  background-color: #05080d;
-  padding: 20px 18px 20px 18px;
+  background-color: #03060a;
+  padding: 16px 14px 16px 14px;
 }
 
 .top-hud {
   width: 100%;
   flex-direction: column;
+  border-width: 2px;
+  border-radius: 22px;
+  padding: 12px 14px;
 }
 
 .top-row {
@@ -493,28 +571,36 @@ export default {
   align-items: center;
 }
 
-.watch-arrow {
+.watch-arrow-box {
   width: 68px;
-  font-size: 56px;
-  color: #00ff88;
+  height: 68px;
+  border-radius: 18px;
+  border-width: 2px;
+  background-color: #050b12;
+  justify-content: center;
+  align-items: center;
+}
+
+.watch-arrow {
+  font-size: 46px;
   text-align: center;
 }
 
 .top-text-col {
   flex: 1;
   flex-direction: column;
-  margin-left: 8px;
+  margin-left: 12px;
 }
 
 .dist-turn {
-  font-size: 40px;
+  font-size: 38px;
   color: #ffffff;
   font-weight: bold;
 }
 
 .street-name {
-  font-size: 24px;
-  color: #9fb3c8;
+  font-size: 22px;
+  color: #b0c4d9;
   lines: 1;
   text-overflow: ellipsis;
 }
@@ -522,14 +608,13 @@ export default {
 .turn-bar-bg {
   width: 100%;
   height: 8px;
-  background-color: #243b53;
+  background-color: #1c2e42;
   border-radius: 4px;
-  margin-top: 8px;
+  margin-top: 10px;
 }
 
 .turn-bar-fill {
   height: 8px;
-  background-color: #ffd60a;
   border-radius: 4px;
 }
 
@@ -539,7 +624,7 @@ export default {
   justify-content: space-between;
   align-items: center;
   flex: 1;
-  padding: 12px 0;
+  padding: 10px 2px;
 }
 
 .watch-left {
@@ -549,12 +634,13 @@ export default {
 }
 
 .speed-sign {
-  width: 72px;
-  height: 72px;
-  border-radius: 36px;
+  width: 74px;
+  height: 74px;
+  border-radius: 37px;
   border: 6px solid #e53935;
   justify-content: center;
   align-items: center;
+  margin-bottom: 8px;
 }
 
 .speed-sign-text {
@@ -563,27 +649,36 @@ export default {
   text-align: center;
 }
 
+.chip-card {
+  flex-direction: column;
+  background-color: #0c1622;
+  border: 1px solid #1e344d;
+  border-radius: 14px;
+  padding: 8px 12px;
+  margin-top: 6px;
+}
+
 .trail-badge {
-  font-size: 26px;
+  font-size: 24px;
   color: #00e5ff;
   font-weight: bold;
 }
 
 .wp-line {
-  font-size: 24px;
+  font-size: 22px;
   color: #ffffff;
-  margin-top: 6px;
+  font-weight: bold;
 }
 
 .wp-dist {
-  font-size: 22px;
-  color: #00ff88;
+  font-size: 20px;
+  color: #00e676;
 }
 
 .hr-line {
   font-size: 22px;
   color: #ff5252;
-  margin-top: 6px;
+  font-weight: bold;
 }
 
 .watch-right {
@@ -592,37 +687,38 @@ export default {
 }
 
 .ctrl-btn {
-  width: 58px;
-  height: 58px;
-  border-radius: 29px;
-  background-color: #0b121c;
+  width: 60px;
+  height: 60px;
+  border-radius: 30px;
+  background-color: #0c1622;
   border: 2px solid #00e5ff;
   color: #ffffff;
   font-size: 30px;
   text-align: center;
-  line-height: 54px;
+  line-height: 56px;
   margin-bottom: 10px;
 }
 
 .ctrl-btn-small {
-  width: 58px;
-  height: 46px;
-  border-radius: 23px;
+  width: 60px;
+  height: 48px;
+  border-radius: 24px;
   background-color: #102a43;
   border: 2px solid #ffd60a;
   color: #ffd60a;
   font-size: 26px;
   text-align: center;
-  line-height: 42px;
+  line-height: 44px;
 }
 
 .bottom-hud {
   width: 100%;
   flex-direction: column;
   align-items: center;
-  border-top-width: 2px;
-  border-top-color: #1e344d;
-  padding-top: 10px;
+  background-color: #0c1622;
+  border: 1px solid #1e344d;
+  border-radius: 22px;
+  padding: 10px 14px;
 }
 
 .elev-wrap {
@@ -645,8 +741,9 @@ export default {
 }
 
 .elev-label {
-  font-size: 24px;
+  font-size: 22px;
   color: #ffffff;
+  font-weight: bold;
   margin-top: 4px;
 }
 
@@ -657,15 +754,27 @@ export default {
   align-items: center;
 }
 
+.metric-cell {
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+}
+
+.metric-label {
+  font-size: 15px;
+  color: #7b8fa6;
+}
+
 .metric-eta {
   font-size: 26px;
-  color: #00ff88;
+  color: #00e676;
   font-weight: bold;
 }
 
 .metric-dist {
   font-size: 26px;
   color: #ffffff;
+  font-weight: bold;
 }
 
 .metric-speed {
@@ -673,10 +782,16 @@ export default {
   font-weight: bold;
 }
 
+.status-row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  margin-top: 6px;
+}
+
 .status-line {
-  font-size: 20px;
+  font-size: 18px;
   color: #9fb3c8;
-  margin-top: 4px;
   text-align: center;
 }
 
@@ -690,16 +805,23 @@ export default {
   justify-content: center;
 }
 
-.sleep-title {
-  font-size: 24px;
+.sleep-clock {
+  font-size: 42px;
   color: #334e68;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+.sleep-title {
+  font-size: 22px;
+  color: #243b53;
   text-align: center;
 }
 
 .sleep-sub {
-  font-size: 18px;
-  color: #243b53;
+  font-size: 17px;
+  color: #1c2e42;
   text-align: center;
-  margin-top: 6px;
+  margin-top: 4px;
 }
 </style>

@@ -37,16 +37,26 @@ export default {
     scrW: '466px',
     scrH: '466px',
     topH: '112px',
+    topRowH: '74px',
     topPadX: '64px',
     topPadTop: '14px',
     topRowW: '338px',
     topTextW: '268px',
+    topHudBg: '#05090F',
     barMaxW: '220px',
     turnBarW: '24px',
+    turnBarColor: '#FFD60A',
     speedLeft: '16px',
     trailTop: '126px',
+    trailLeftW: '155px',
     trailRightLeft: '326px',
+    trailRightW: '120px',
+    showTrailRight: false,
+    showZoomBtns: true,
     midY: '204px',
+    signSize: '56px',
+    signRadius: '28px',
+    signFont: '21px',
     zoomLeft: '404px',
     zoomTop: '234px',
     botH: '104px',
@@ -55,6 +65,13 @@ export default {
     botPadX: '54px',
     botInnerW: '358px',
     metricW: '116px',
+    distFont: '28px',
+    streetFont: '19px',
+    bandTextFont: '20px',
+    bandSubFont: '19px',
+    elevFont: '24px',
+    metricFont: '22px',
+    statusFont: '18px',
     hasMap: false,
     mapSrc: '',
     distTurn: 'Siap',
@@ -128,6 +145,7 @@ export default {
     this.barMaxWNum = barMaxW
     this.botInnerWNum = botInnerW
     this.topH = topH + 'px'
+    this.topRowH = (isMiniBand ? 62 : (isBand ? 68 : 74)) + 'px'
     this.topPadX = topPadX + 'px'
     this.topPadTop = topPadTop + 'px'
     this.topRowW = topRowW + 'px'
@@ -135,8 +153,15 @@ export default {
     this.barMaxW = barMaxW + 'px'
     this.speedLeft = (isBand ? 8 : (rect ? 10 : 22)) + 'px'
     this.trailTop = (topH + (isBand ? 8 : 10)) + 'px'
-    this.trailRightLeft = (isMiniBand ? Math.max(8, sw - 124) : (isBand ? sw - 126 : sw - 120 - (rect ? 10 : 22))) + 'px'
-    this.midY = (midCenter - 28) + 'px'
+    this.trailLeftW = (isMiniBand ? Math.max(100, sw - 16) : (isBand ? 148 : 155)) + 'px'
+    this.trailRightW = (isMiniBand ? 96 : (isBand ? 108 : 120)) + 'px'
+    this.trailRightLeft = (isMiniBand ? 8 : (isBand ? sw - 116 : sw - 120 - (rect ? 10 : 22))) + 'px'
+    this.showTrailRight = this.showTrailHud && !isMiniBand
+    this.showZoomBtns = !isMiniBand
+    this.midY = (midCenter - (isBand ? 22 : 28)) + 'px'
+    this.signSize = (isMiniBand ? 44 : (isBand ? 48 : 56)) + 'px'
+    this.signRadius = (isMiniBand ? 22 : (isBand ? 24 : 28)) + 'px'
+    this.signFont = (isMiniBand ? 16 : (isBand ? 18 : 21)) + 'px'
     this.zoomLeft = (sw - 48 - (isBand ? 6 : (rect ? 8 : 14))) + 'px'
     this.zoomTop = (botTop - (isBand ? 108 : 114)) + 'px'
     this.botH = botH + 'px'
@@ -145,6 +170,13 @@ export default {
     this.botPadX = botPadX + 'px'
     this.botInnerW = botInnerW + 'px'
     this.metricW = metricW + 'px'
+    this.distFont = (isMiniBand ? 21 : (isBand ? 24 : 28)) + 'px'
+    this.streetFont = (isMiniBand ? 14 : (isBand ? 16 : 19)) + 'px'
+    this.bandTextFont = (isMiniBand ? 15 : (isBand ? 17 : 20)) + 'px'
+    this.bandSubFont = (isMiniBand ? 14 : (isBand ? 16 : 19)) + 'px'
+    this.elevFont = (isMiniBand ? 16 : (isBand ? 19 : 24)) + 'px'
+    this.metricFont = (isMiniBand ? 14 : (isBand ? 17 : 22)) + 'px'
+    this.statusFont = (isMiniBand ? 13 : (isBand ? 15 : 18)) + 'px'
   },
 
   onInit() {
@@ -364,6 +396,9 @@ export default {
     this.streetName = isHbBanner ? 'Kembali ke Start' : (nav.nextStreet || nav.streetName || 'Ikuti rute')
     const pct = Math.max(5, Math.min(100, nav.turnProgress || 20))
     this.turnBarW = Math.max(10, Math.round((this.barMaxWNum * pct) / 100)) + 'px'
+    const nearTurn = (nav.distanceToTurn || 9999) <= 120
+    this.turnBarColor = over ? '#FF453A' : (nearTurn ? '#FF9F0A' : (isTrail ? '#00E5FF' : '#FFD60A'))
+    this.topHudBg = over ? '#2A0B0E' : (isHbBanner ? '#10243A' : (nearTurn ? '#171C24' : '#05090F'))
 
     this.etaText = formatEta(nav.etaSeconds)
     this.totalDistText = formatDistance(nav.totalDistance)
@@ -373,6 +408,7 @@ export default {
 
     // Trail HUD
     this.showTrailHud = isTrail
+    this.showTrailRight = isTrail && (parseInt(this.scrW, 10) > 220)
     if (isTrail) {
       this.paceLabel = '⚡ ' + (nav.paceText || '--:--')
       const wpName = nav.nextWpName || ''
