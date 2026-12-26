@@ -1806,7 +1806,7 @@ class MainActivity : AppCompatActivity(), LocationListener, TextToSpeech.OnInitL
                 maneuver = maneuver,
                 glyph = maneuverGlyph(maneuver),
                 distToTurnM = distToTurn,
-                turnProgress = turnProgress,
+                turnProgress = turnProgress / 100.0,
                 streetInstruction = displayStreet,
                 nextStreet = currentStep.streetName,
                 totalDistM = remainingDist,
