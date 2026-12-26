@@ -1,0 +1,10 @@
+<script>
+export default {
+  onCreate() {
+    console.info('Amazfit & Xiaomi Nav Vela Quick App v4.1 started')
+  },
+  onDestroy() {
+    console.info('Amazfit & Xiaomi Nav Vela Quick App destroyed')
+  }
+}
+</script>

@@ -1,7 +1,7 @@
 <div align="center">
   <img src="watch-zepp/assets/balance-2/icon.png" alt="Amazfit & Huawei Nav Logo" width="120" />
-  <h1>Amazfit &amp; Huawei Watch Nav (v4.0)</h1>
-  <p><strong>Aplikasi Navigasi Turn-by-Turn, Hiking &amp; Trail GPX, Profil Elevasi Kemiringan, Auto Heading Back &amp; Auto Screen-Off 100% Gratis (Rp 0) untuk Semua Amazfit Zepp OS 3.0+ &amp; Semua Huawei Watch (Fit 5/4/3, GT 3–6, Watch 3–6)</strong></p>
+  <h1>Amazfit, Xiaomi &amp; Huawei Watch/Band Nav (v4.1)</h1>
+  <p><strong>Aplikasi Navigasi Turn-by-Turn, Hiking &amp; Trail GPX, Profil Elevasi Kemiringan, Auto Heading Back &amp; Auto Screen-Off 100% Gratis (Rp 0) untuk Semua Amazfit Zepp OS 3.0+, Redmi Watch 6, Xiaomi Smart Band 11 &amp; Semua Huawei Watch/Band (Band Basic &amp; Pro, Fit 3–5, GT 3–6, Watch 3–6)</strong></p>
 
   <p>
     <a href="https://github.com/just-era/amazfit-balance2-nav/raw/builds/dist/amazfit-balance2-nav.apk">

@@ -1,0 +1,30 @@
+{
+  "package": "id.amazfit.navcompanion",
+  "name": "Amazfit & Xiaomi Nav",
+  "versionName": "4.1.0",
+  "versionCode": 8,
+  "minPlatformVersion": 1000,
+  "icon": "/common/icon.png",
+  "deviceTypeList": [
+    "watch"
+  ],
+  "features": [
+    { "name": "system.interconnect" },
+    { "name": "system.device" },
+    { "name": "system.brightness" },
+    { "name": "system.vibrator" },
+    { "name": "system.sensor" }
+  ],
+  "config": {
+    "logLevel": "log",
+    "designWidth": "device-width"
+  },
+  "router": {
+    "entry": "pages/index",
+    "pages": {
+      "pages/index": {
+        "component": "index"
+      }
+    }
+  }
+}

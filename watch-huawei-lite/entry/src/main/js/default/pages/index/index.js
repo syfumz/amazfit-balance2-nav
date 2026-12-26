@@ -33,6 +33,7 @@ function gradeColorStr(code) {
 export default {
   data: {
     isRect: false,
+    isBand: false,
     scrW: '466px',
     scrH: '466px',
     topH: '112px',
@@ -99,24 +100,28 @@ export default {
   lastElevBins: [],
 
   applyScreenGeometry(w, h, isCircle) {
-    const sw = (w && w >= 240) ? Math.round(w) : 466
+    const sw = (w && w >= 160) ? Math.round(w) : 466
     const sh = (h && h >= 240) ? Math.round(h) : 466
     const rect = !isCircle && (sw !== sh)
+    const isBand = rect && sw <= 310
+    const isMiniBand = isBand && sw <= 220
+
     this.isRect = rect
+    this.isBand = isBand
     this.scrW = sw + 'px'
     this.scrH = sh + 'px'
 
-    const topH = rect ? 104 : 112
-    const topPadX = rect ? 14 : Math.round(sw * 0.14)
-    const topPadTop = rect ? 6 : 14
-    const topRowW = Math.max(180, sw - topPadX * 2)
-    const topTextW = Math.max(120, topRowW - 62)
-    const barMaxW = rect ? sw - 60 : Math.round(sw * 0.48)
+    const topH = isMiniBand ? 96 : (isBand ? 100 : (rect ? 104 : 112))
+    const topPadX = isMiniBand ? 8 : (isBand ? 10 : (rect ? 14 : Math.round(sw * 0.14)))
+    const topPadTop = isBand ? 4 : (rect ? 6 : 14)
+    const topRowW = Math.max(150, sw - topPadX * 2)
+    const topTextW = Math.max(92, topRowW - 60)
+    const barMaxW = isBand ? Math.max(120, sw - 28) : (rect ? sw - 60 : Math.round(sw * 0.48))
 
-    const botH = rect ? 96 : 104
+    const botH = isMiniBand ? 88 : (isBand ? 94 : (rect ? 96 : 104))
     const botTop = sh - botH
-    const botPadX = rect ? 12 : Math.round(sw * 0.12)
-    const botInnerW = Math.max(180, sw - botPadX * 2)
+    const botPadX = isMiniBand ? 6 : (isBand ? 8 : (rect ? 12 : Math.round(sw * 0.12)))
+    const botInnerW = Math.max(150, sw - botPadX * 2)
     const metricW = Math.floor(botInnerW / 3)
     const midCenter = topH + Math.floor((botTop - topH) / 2)
 
@@ -128,12 +133,12 @@ export default {
     this.topRowW = topRowW + 'px'
     this.topTextW = topTextW + 'px'
     this.barMaxW = barMaxW + 'px'
-    this.speedLeft = (rect ? 10 : 22) + 'px'
-    this.trailTop = (topH + 10) + 'px'
-    this.trailRightLeft = (sw - 120 - (rect ? 10 : 22)) + 'px'
+    this.speedLeft = (isBand ? 8 : (rect ? 10 : 22)) + 'px'
+    this.trailTop = (topH + (isBand ? 8 : 10)) + 'px'
+    this.trailRightLeft = (isMiniBand ? Math.max(8, sw - 124) : (isBand ? sw - 126 : sw - 120 - (rect ? 10 : 22))) + 'px'
     this.midY = (midCenter - 28) + 'px'
-    this.zoomLeft = (sw - 48 - (rect ? 8 : 14)) + 'px'
-    this.zoomTop = (botTop - 114) + 'px'
+    this.zoomLeft = (sw - 48 - (isBand ? 6 : (rect ? 8 : 14))) + 'px'
+    this.zoomTop = (botTop - (isBand ? 108 : 114)) + 'px'
     this.botH = botH + 'px'
     this.botTop = botTop + 'px'
     this.botDividerTop = (botTop - 2) + 'px'

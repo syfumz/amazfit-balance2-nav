@@ -22,6 +22,9 @@ object NavLocalServer {
     private val mapSeq = AtomicInteger(0)
     private val currentMapPng = AtomicReference<ByteArray?>(null)
     @Volatile var onZoomRequested: ((Int) -> Unit)? = null
+    @Volatile var onMapRenderRequested: ((Int, Int) -> ByteArray?)? = null
+    @Volatile var onCommandRequested: ((String) -> Unit)? = null
+    @Volatile var onStatusRequested: (() -> String)? = null
 
     private val currentJson = AtomicReference(
         """{"active":false,"maneuver":"straight","distanceToTurn":0,"turnProgress":0,"totalDistance":0,"etaSeconds":0,"speedKmh":0,"paceText":"--:--","speedLimit":0,"overspeed":false,"streetName":"","nextStreet":"","vehicle":"Motor","arrivalTime":"","zoom":16,"heading":0,"trailMode":false,"headingBack":false,"autoScreenOff":true,"wakeAlert":false,"nextWpName":"","nextWpDist":0,"nextWpClimb":0,"climbAhead":0,"descentAhead":0,"hasElevation":false,"elevBins":[],"mapSeq":0,"routePoints":[]}"""
@@ -90,10 +93,35 @@ object NavLocalServer {
                                         writeBinaryResponse(out, png, "image/png", cacheControl = "public, max-age=604800")
                                     }
 
-                                    // Rendered watch map PNG endpoint
+                                    // Diagnostics & connected watch status endpoint
+                                    path.startsWith("/status") -> {
+                                        val statusJson = onStatusRequested?.invoke()
+                                            ?: """{"ok":true,"watchConnected":${isWatchConnected()},"mapSeq":${mapSeq.get()}}"""
+                                        writeBinaryResponse(out, statusJson.toByteArray(Charsets.UTF_8), "application/json; charset=utf-8")
+                                    }
+
+                                    // Remote control endpoint (used by Xiaomi Vela / Huawei / companion tools)
+                                    path.startsWith("/command") -> {
+                                        lastRequestMs.set(System.currentTimeMillis())
+                                        val action = if (path.contains("action=")) {
+                                            path.substringAfter("action=").substringBefore("&").trim()
+                                        } else ""
+                                        if (action.isNotEmpty()) {
+                                            onCommandRequested?.invoke(action)
+                                        }
+                                        val resp = """{"ok":${action.isNotEmpty()},"action":"$action"}"""
+                                        writeBinaryResponse(out, resp.toByteArray(Charsets.UTF_8), "application/json; charset=utf-8")
+                                    }
+
+                                    // Rendered watch map PNG endpoint (supports ?w=432&h=514 or ?w=212&h=520)
                                     path.startsWith("/map.png") -> {
                                         lastRequestMs.set(System.currentTimeMillis())
-                                        writeBinaryResponse(out, currentMapPng.get(), "image/png")
+                                        val reqW = if (path.contains("w=")) path.substringAfter("w=").substringBefore("&").toIntOrNull() else null
+                                        val reqH = if (path.contains("h=")) path.substringAfter("h=").substringBefore("&").toIntOrNull() else null
+                                        val sizedPng = if (reqW != null && reqH != null && (reqW != 360 || reqH != 360)) {
+                                            onMapRenderRequested?.invoke(reqW.coerceIn(160, 640), reqH.coerceIn(160, 640))
+                                        } else null
+                                        writeBinaryResponse(out, sizedPng ?: currentMapPng.get(), "image/png")
                                     }
 
                                     // Watch telemetry JSON endpoint

@@ -210,6 +210,48 @@ class MainActivity : AppCompatActivity(), LocationListener, TextToSpeech.OnInitL
             }
         }
         NavLocalServer.onZoomRequested = handleWatchZoom
+        NavLocalServer.onMapRenderRequested = { reqW, reqH ->
+            val route = activeRoute
+            val isTrail = route != null && (route.mode == VehicleMode.HIKE || route.mode == VehicleMode.WALK || isHeadingBackMode)
+            NavMapRenderer.renderMapPng(
+                userPos = currentLocation,
+                headingDeg = currentHeading,
+                route = route?.geometry,
+                zoom = watchZoom,
+                darkMode = true,
+                waypoints = route?.waypoints,
+                trailMode = isTrail,
+                width = reqW,
+                height = reqH
+            )
+        }
+        NavLocalServer.onCommandRequested = { action ->
+            runOnUiThread {
+                when (action) {
+                    "zoom_in" -> handleWatchZoom((watchZoom + 1).coerceAtMost(18))
+                    "zoom_out" -> handleWatchZoom((watchZoom - 1).coerceAtLeast(14))
+                    "toggle_reverse" -> triggerHeadingBack(auto = false)
+                    "stop" -> if (isNavigating) stopActiveNavigation()
+                }
+            }
+        }
+        NavLocalServer.onStatusRequested = {
+            val (tiles, mb) = NavMapRenderer.getOfflineCacheStats()
+            JSONObject().apply {
+                put("ok", true)
+                put("version", "4.1")
+                put("navigating", isNavigating)
+                put("watchConnected", NavLocalServer.isWatchConnected())
+                put("huaweiConnected", HuaweiWearBridge.isConnected())
+                put("xiaomiVelaEnabled", SavedPlacesManager.isXiaomiVelaEnabled(this@MainActivity))
+                put("notifEnabled", SavedPlacesManager.isGtr1NotifEnabled(this@MainActivity))
+                put("notifProfile", SavedPlacesManager.getNotifProfile(this@MainActivity))
+                put("mapSeq", NavLocalServer.getMapSeq())
+                put("offlineTiles", tiles)
+                put("offlineSizeMb", String.format(Locale.US, "%.1f", mb))
+            }.toString()
+        }
+        UniversalBandNotifier.ensureChannels(this)
         NavLocalServer.start()
 
         HuaweiWearBridge.onZoomRequested = handleWatchZoom
@@ -918,33 +960,92 @@ class MainActivity : AppCompatActivity(), LocationListener, TextToSpeech.OnInitL
             text = "🔧 Atur Package / Fingerprint & Hubungkan Huawei"
         }
 
-        // 3. Universal / Legacy Watch turn notifications toggle
+        // 3. Universal Multi-Brand Watch & Band Notification Engine
+        val tvBandTitle = TextView(this).apply {
+            text = "📲 Redmi Watch 6 / Xiaomi Band 11 / Huawei Band"
+            textSize = 15f
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setPadding(0, dp(14), 0, dp(2))
+        }
         val swGtr1 = Switch(this).apply {
-            text = "🔔 Notifikasi Belokan (GTR 1 / GTS 2e / Jam Lain)"
+            text = "🔔 Notifikasi Belokan Pintar (Band & Watch)"
             isChecked = SavedPlacesManager.isGtr1NotifEnabled(this@MainActivity)
-            setPadding(0, dp(14), 0, dp(4))
+            setPadding(0, dp(4), 0, dp(4))
             setOnCheckedChangeListener { _, checked ->
                 SavedPlacesManager.setGtr1NotifEnabled(this@MainActivity, checked)
                 if (checked) {
                     Toast.makeText(
                         this@MainActivity,
-                        "Aktif! Izinkan 'Amazfit Nav' di Zepp / Huawei Health → Notifikasi Aplikasi",
+                        "Aktif! Izinkan 'Amazfit Nav' di Mi Fitness / Huawei Health / Zepp → Notifikasi",
                         Toast.LENGTH_LONG
                     ).show()
+                } else {
+                    UniversalBandNotifier.clearOngoing(this@MainActivity)
                 }
             }
         }
+        val btnNotifProfile = Button(this).apply {
+            text = "Profil: ${UniversalBandNotifier.profileLabel(SavedPlacesManager.getNotifProfile(this@MainActivity))}"
+        }
+        btnNotifProfile.setOnClickListener {
+            val labels = arrayOf(
+                "Band Basic — Xiaomi Band 11 / Huawei Band 9–11",
+                "Band Pro — Huawei Band 11 Pro (286×482)",
+                "Smartwatch — Redmi Watch 6 / GTR 1–2 / Universal"
+            )
+            val values = arrayOf(
+                UniversalBandNotifier.PROFILE_COMPACT_BAND,
+                UniversalBandNotifier.PROFILE_PRO_BAND,
+                UniversalBandNotifier.PROFILE_WATCH
+            )
+            val cur = values.indexOf(SavedPlacesManager.getNotifProfile(this@MainActivity)).coerceAtLeast(0)
+            AlertDialog.Builder(this@MainActivity)
+                .setTitle("Pilih Profil Tampilan Notifikasi")
+                .setSingleChoiceItems(labels, cur) { dlg, which ->
+                    SavedPlacesManager.setNotifProfile(this@MainActivity, values[which])
+                    btnNotifProfile.text = "Profil: ${UniversalBandNotifier.profileLabel(values[which])}"
+                    dlg.dismiss()
+                }
+                .setNegativeButton("Batal", null)
+                .show()
+        }
+        val swNotifOngoing = Switch(this).apply {
+            text = "Pin Notifikasi Aktif di Layar (Live Card)"
+            isChecked = SavedPlacesManager.isNotifOngoingEnabled(this@MainActivity)
+            setPadding(0, dp(2), 0, dp(4))
+            setOnCheckedChangeListener { _, checked ->
+                SavedPlacesManager.setNotifOngoingEnabled(this@MainActivity, checked)
+            }
+        }
+        val btnTestNotif = Button(this).apply {
+            text = "🧪 Uji Kirim Notifikasi ke Jam / Band"
+        }
+        btnTestNotif.setOnClickListener {
+            UniversalBandNotifier.sendTestNotification(
+                this@MainActivity,
+                SavedPlacesManager.getNotifProfile(this@MainActivity)
+            )
+            Toast.makeText(this@MainActivity, "Notifikasi uji dikirim!", Toast.LENGTH_SHORT).show()
+        }
+        val swXiaomiVela = Switch(this).apply {
+            text = "Aktifkan Endpoint Xiaomi Vela (Quick App .rpk)"
+            isChecked = SavedPlacesManager.isXiaomiVelaEnabled(this@MainActivity)
+            setPadding(0, dp(4), 0, dp(2))
+            setOnCheckedChangeListener { _, checked ->
+                SavedPlacesManager.setXiaomiVelaEnabled(this@MainActivity, checked)
+            }
+        }
         val tvGtr1Hint = TextView(this).apply {
-            text = "Mengirim notifikasi belokan prioritas tinggi agar diteruskan ke jam lama/merek lain (GTR 1/2, GTS 2e, Xiaomi, Garmin, dll)."
+            text = "Mendukung Xiaomi Band 11 (212×520), Redmi Watch 6 (432×514), Huawei Band 11/11 Pro (286×482), Band 9/10 Basic, GTR 1/2, & lainnya. Server lokal: 127.0.0.1:8765 (/nav, /map.png?w=&h=, /command, /status)."
             textSize = 12f
             alpha = 0.78f
-            setPadding(0, 0, 0, dp(14))
+            setPadding(0, dp(2), 0, dp(14))
         }
 
         // 4. Offline Maps cache section
         val (tileCount, sizeMb) = NavMapRenderer.getOfflineCacheStats()
         val tvOfflineTitle = TextView(this).apply {
-            text = "📥 Peta Offline (HP, Amazfit & Huawei)"
+            text = "📥 Peta Offline (HP, Amazfit, Xiaomi & Huawei)"
             textSize = 15f
             setTypeface(null, android.graphics.Typeface.BOLD)
         }
@@ -966,7 +1067,12 @@ class MainActivity : AppCompatActivity(), LocationListener, TextToSpeech.OnInitL
         container.addView(tvHuaweiStatus)
         container.addView(swHuawei)
         container.addView(btnHuaweiConfig)
+        container.addView(tvBandTitle)
         container.addView(swGtr1)
+        container.addView(btnNotifProfile)
+        container.addView(swNotifOngoing)
+        container.addView(btnTestNotif)
+        container.addView(swXiaomiVela)
         container.addView(tvGtr1Hint)
         container.addView(tvOfflineTitle)
         container.addView(tvOfflineStats)
@@ -975,7 +1081,7 @@ class MainActivity : AppCompatActivity(), LocationListener, TextToSpeech.OnInitL
 
         val scroll = ScrollView(this).apply { addView(container) }
         val dialog = AlertDialog.Builder(this)
-            .setTitle("⚙️ Pengaturan & Peta Offline (v3.0)")
+            .setTitle("⚙️ Pengaturan & Multi-Brand (v4.1)")
             .setView(scroll)
             .setPositiveButton("Tutup", null)
             .create()
@@ -1399,6 +1505,8 @@ class MainActivity : AppCompatActivity(), LocationListener, TextToSpeech.OnInitL
         isHeadingBackMode = false
         maxRouteProgressMeters = 0.0
         reverseMotionStreak = 0
+        UniversalBandNotifier.clearOngoing(this)
+        UniversalBandNotifier.resetState()
         previewDest = null
         previewRoutes = emptyList()
         clearRouteOverlays()
@@ -1689,6 +1797,33 @@ class MainActivity : AppCompatActivity(), LocationListener, TextToSpeech.OnInitL
             maybeRenderMapImage(currentLocation, effectiveHeading, route.geometry, route.waypoints, isTrailMode, forceMapRender)
         }
         handleTurnAlerts(nextStep, distToTurn)
+        if (SavedPlacesManager.isGtr1NotifEnabled(this)) {
+            UniversalBandNotifier.dispatchTurnUpdate(
+                context = this,
+                profile = SavedPlacesManager.getNotifProfile(this),
+                ongoing = SavedPlacesManager.isNotifOngoingEnabled(this),
+                baseKey = "${nextStep.shapeIndex}_${nextStep.maneuver}",
+                maneuver = maneuver,
+                glyph = maneuverGlyph(maneuver),
+                distToTurnM = distToTurn,
+                turnProgress = turnProgress,
+                streetInstruction = displayStreet,
+                nextStreet = currentStep.streetName,
+                totalDistM = remainingDist,
+                etaSeconds = remainingTime.toInt(),
+                arrivalClock = arrivalStr,
+                speedKmh = currentSpeedKmh,
+                speedLimit = speedLimitKmh,
+                overspeed = overspeed,
+                paceText = formatPaceMinPerKm(currentSpeedMs),
+                trailMode = isTrailMode,
+                headingBack = isHeadingBackMode,
+                nextWpName = nextWp?.name ?: "",
+                nextWpDistM = nextWp?.distanceM ?: 0,
+                climbAheadM = elevInfo.climbAheadM,
+                destLabel = activeDestLabel
+            )
+        }
 
         runOnUiThread {
             tvNavArrow.text = maneuverGlyph(maneuver)
@@ -1767,24 +1902,7 @@ class MainActivity : AppCompatActivity(), LocationListener, TextToSpeech.OnInitL
             }
         }
 
-        // 2. Amazfit GTR 1 / Legacy Watch Turn Notification Forwarding (works even if phone TTS is muted)
-        if (SavedPlacesManager.isGtr1NotifEnabled(this)) {
-            val glyph = maneuverGlyph(nextStep.maneuver)
-            when {
-                nextStep.maneuver == "arrive" && distToTurn <= 35.0 && lastGtr1Key != "${baseKey}_arr" -> {
-                    lastGtr1Key = "${baseKey}_arr"
-                    sendGtr1Notification("🏁 Tiba di Tujuan", activeDestLabel.ifBlank { "Anda telah tiba" })
-                }
-                distToTurn <= 45.0 && lastGtr1Key != "${baseKey}_45" -> {
-                    lastGtr1Key = "${baseKey}_45"
-                    sendGtr1Notification("$glyph ${formatDistance(distToTurn)}", nextStep.instruction)
-                }
-                distToTurn in 110.0..180.0 && lastGtr1Key != "${baseKey}_150" && lastGtr1Key != "${baseKey}_45" -> {
-                    lastGtr1Key = "${baseKey}_150"
-                    sendGtr1Notification("$glyph ${formatDistance(distToTurn)}", nextStep.instruction)
-                }
-            }
-        }
+        // 2. Band & Watch turn notifications are dispatched by UniversalBandNotifier in pushPayload()
     }
 
     private fun createGtr1NotificationChannel() {

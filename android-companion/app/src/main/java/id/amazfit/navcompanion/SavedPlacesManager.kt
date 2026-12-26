@@ -42,6 +42,9 @@ object SavedPlacesManager {
     private const val KEY_HUAWEI_PKG = "huawei_watch_pkg"
     private const val KEY_HUAWEI_FP = "huawei_watch_fingerprint"
     private const val KEY_AUTO_SCREEN_OFF = "watch_auto_screen_off"
+    private const val KEY_NOTIF_PROFILE = "universal_notif_profile"
+    private const val KEY_NOTIF_ONGOING = "universal_notif_ongoing"
+    private const val KEY_XIAOMI_ENABLED = "xiaomi_vela_enabled"
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
 
@@ -138,5 +141,26 @@ object SavedPlacesManager {
 
     fun setAutoScreenOffEnabled(ctx: Context, enabled: Boolean) {
         prefs(ctx).edit().putBoolean(KEY_AUTO_SCREEN_OFF, enabled).apply()
+    }
+
+    /** Profile for universal watch/band turn notifications: compact_band, pro_band, or watch. */
+    fun getNotifProfile(ctx: Context): String =
+        prefs(ctx).getString(KEY_NOTIF_PROFILE, UniversalBandNotifier.PROFILE_COMPACT_BAND)
+            ?: UniversalBandNotifier.PROFILE_COMPACT_BAND
+
+    fun setNotifProfile(ctx: Context, profile: String) {
+        prefs(ctx).edit().putString(KEY_NOTIF_PROFILE, profile).apply()
+    }
+
+    fun isNotifOngoingEnabled(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_NOTIF_ONGOING, false)
+
+    fun setNotifOngoingEnabled(ctx: Context, enabled: Boolean) {
+        prefs(ctx).edit().putBoolean(KEY_NOTIF_ONGOING, enabled).apply()
+    }
+
+    fun isXiaomiVelaEnabled(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_XIAOMI_ENABLED, true)
+
+    fun setXiaomiVelaEnabled(ctx: Context, enabled: Boolean) {
+        prefs(ctx).edit().putBoolean(KEY_XIAOMI_ENABLED, enabled).apply()
     }
 }

@@ -314,20 +314,25 @@ object NavMapRenderer {
         zoom: Int = 16,
         darkMode: Boolean = true,
         waypoints: List<RouteWaypoint>? = null,
-        trailMode: Boolean = false
+        trailMode: Boolean = false,
+        width: Int = WIDTH,
+        height: Int = HEIGHT
     ): ByteArray? {
         return try {
             val z = zoom.coerceIn(14, 18)
-            val bmp = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
+            val w = width.coerceIn(160, 640)
+            val h = height.coerceIn(160, 640)
+            val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bmp)
             canvas.drawColor(if (darkMode) Color.parseColor("#05080D") else Color.parseColor("#E8ECEF"))
 
-            val cx = WIDTH / 2f
-            val cy = HEIGHT * 0.56f
+            val cx = w / 2f
+            val cy = h * 0.56f
             val (userWorldX, userWorldY) = latLonToWorldPx(userPos.latitude, userPos.longitude, z)
 
             val centerTileX = floor(userWorldX / TILE_SIZE).toInt()
             val centerTileY = floor(userWorldY / TILE_SIZE).toInt()
+            val tileRadius = if (max(w, h) > 420) 2 else 1
 
             canvas.save()
             canvas.rotate(-headingDeg.toFloat(), cx, cy)
@@ -335,8 +340,8 @@ object NavMapRenderer {
             val tilePaint = Paint(Paint.FILTER_BITMAP_FLAG).apply {
                 if (darkMode) colorFilter = createDarkMapColorFilter()
             }
-            for (dx in -1..1) {
-                for (dy in -1..1) {
+            for (dx in -tileRadius..tileRadius) {
+                for (dy in -tileRadius..tileRadius) {
                     val tx = centerTileX + dx
                     val ty = centerTileY + dy
                     val tile = fetchTileBitmap(z, tx, ty) ?: continue
@@ -404,7 +409,7 @@ object NavMapRenderer {
                     val (wx, wy) = latLonToWorldPx(wp.location.latitude, wp.location.longitude, z)
                     val sx = (wx - userWorldX).toFloat() + cx
                     val sy = (wy - userWorldY).toFloat() + cy
-                    if (sx in -20f..(WIDTH + 20f) && sy in -20f..(HEIGHT + 20f)) {
+                    if (sx in -20f..(w + 20f) && sy in -20f..(h + 20f)) {
                         canvas.drawCircle(sx, sy, 8f, wpRing)
                         canvas.drawCircle(sx, sy, 5.5f, wpFill)
                     }
